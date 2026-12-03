@@ -34,7 +34,7 @@ The program's help is below access display with the `-h` command line switch.
 ```
 Ren2Date will rename one or more files to a timestap based name
 
-Usage: ren2date.exe [OPTIONS] [FILENAME]...
+Usage: ren2date [OPTIONS] [FILENAME]...
 
 Arguments:
   [FILENAME]...
@@ -63,14 +63,10 @@ Options:
             YYYY - Current Year            MM - Current Month Number
             DD   - Current Day Number      HH - Current Hour
             NN   - Current Minute          SS - Current Seconds
-
-          Example:  ren2date -c FirewallLog3312_YYYY-MM-DD_HH:NN:SS
+            FILENAME - name of the file    EXT- Filename's extension
 
   -D, --debug
           Start in debug mode
-
-  -v, --version-info
-          Display the program version and latest GitHub release
 
   -q, --quiet
           Quiet mode: Only errors / failures will be displayed
@@ -78,6 +74,10 @@ Options:
   -h, --help
           Print full help information
 
+  -v, --version-info
+          Display the program version and latest GitHub release
+
   -V, --version
           Print version
+
 ```
