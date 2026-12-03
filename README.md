@@ -4,7 +4,7 @@
 
 # Ren2Date
 
-Ren2Date will rename a file in various ways, with the current date & time.  Useful for log files, statements, and other time based data.
+en2Date will rename a file in various ways, with the current date & time.  Useful for log files, statements, and other time based data.
 
 There are two ways to choose the name of the renamed file.  The first is to simply choose one of the pre-defined patterns using the `-p NUM` switch.  I'm happy to add other pre-defined style if you like, just create an issue in [GitHub](https://github.com/frossm/ren2date.rust/issues).
 
