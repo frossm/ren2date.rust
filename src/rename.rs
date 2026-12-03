@@ -1,6 +1,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use colored::Colorize;
 
 pub fn rename_file(
     source: &Path,
@@ -23,15 +24,19 @@ pub fn rename_file(
     if debug {
         println!(
             "DEBUG rename: '{}' -> '{}'",
-            source.display(),
-            destination.display()
+            source.display().to_string().bright_red(),
+            destination.display().to_string().bright_red()
         );
     }
 
     fs::rename(source, &destination)?;
 
     if !quiet {
-        println!("Renamed '{}' -> '{}'", source.display(), destination.display());
+        println!("{}: '{}' -> '{}'",
+            "Renamed".bright_yellow(),
+            source.display().to_string().bright_white(), 
+            destination.display().to_string().bright_white()
+        );
     }
 
     Ok(destination)

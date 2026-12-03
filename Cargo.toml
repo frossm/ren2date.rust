@@ -1,6 +1,6 @@
 [package]
 name = "ren2date"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 authors = ["Michael Fross <michael@fross.org>"]
 description = "Ren2Date will rename one or more files with a current timestamp using a custom or predefined style"
