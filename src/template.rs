@@ -37,7 +37,7 @@ impl Template {
         &self.pattern
     }
 
-    /// Replace YYYY, MM, DD, HH, NN, SS, filename, and ext using the current local time.
+    /// Replace YYYY, MM, DD, HH, NN, SS, FILENAME, and EXT using the current local time.
     pub fn apply_tokens(&self, stem: &str, extension: &str) -> String {
         self.apply_tokens_at(Local::now(), stem, extension)
     }
@@ -58,13 +58,12 @@ impl Template {
             .replace("HH", &hour)
             .replace("NN", &minute)
             .replace("SS", &second)
-            .replace("filename", stem);
+            .replace("FILENAME", stem);
 
         if extension.is_empty() {
-            result = result.replace(".ext", "");
-            result = result.replace("ext", "");
+            result = result.replace(".EXT", "").replace("EXT", "");
         } else {
-            result = result.replace("ext", extension);
+            result = result.replace("EXT", extension);
         }
 
         result
@@ -73,24 +72,24 @@ impl Template {
 
 fn preset_pattern(code: &str) -> Option<&'static str> {
     match code.trim() {
-        "0" | "00" => Some("YYYY-MM-DD_filename.ext"),
-        "1" | "01" => Some("YYYY-MM-DD-filename.ext"),
-        "2" | "02" => Some("YYYY_MM_DD_filename.ext"),
-        "3" | "03" => Some("YYYYMMDD-filename.ext"),
-        "4" | "04" => Some("YYYYMMDD_filename.ext"),
-        "5" | "05" => Some("MM-DD-YYYY-filename.ext"),
-        "6" | "06" => Some("MM_DD_YYYY_filename.ext"),
-        "7" | "07" => Some("MMDDYYYY-filename.ext"),
-        "8" | "08" => Some("MMDDYYYY_filename.ext"),
-        "9" | "09" => Some("filename-YYYY-MM-DD.ext"),
-        "10" => Some("filename_YYYY_MM_DD.ext"),
-        "11" => Some("filenameYYYYMMDD.ext"),
-        "12" => Some("filenameYYYYMMDD.ext"),
-        "13" => Some("filename-MM-DD-YYYY.ext"),
-        "14" => Some("filename_MM_DD_YYYY.ext"),
-        "15" => Some("filename-MMDDYYYY.ext"),
-        "16" => Some("filename_MMDDYYYY.ext"),
-        "17" => Some("YYYY-MM-DD_HH-MM-SS_filename.ext"),
+        "0" | "00" => Some("YYYY-MM-DD_FILENAME.EXT"),
+        "1" | "01" => Some("YYYY-MM-DD-FILENAME.EXT"),
+        "2" | "02" => Some("YYYY_MM_DD_FILENAME.EXT"),
+        "3" | "03" => Some("YYYYMMDD-FILENAME.EXT"),
+        "4" | "04" => Some("YYYYMMDD_FILENAME.EXT"),
+        "5" | "05" => Some("MM-DD-YYYY-FILENAME.EXT"),
+        "6" | "06" => Some("MM_DD_YYYY_FILENAME.EXT"),
+        "7" | "07" => Some("MMDDYYYY-FILENAME.EXT"),
+        "8" | "08" => Some("MMDDYYYY_FILENAME.EXT"),
+        "9" | "09" => Some("FILENAME-YYYY-MM-DD.EXT"),
+        "10" => Some("FILENAME_YYYY_MM_DD.EXT"),
+        "11" => Some("FILENAMEYYYYMMDD.EXT"),
+        "12" => Some("FILENAMEYYYYMMDD.EXT"),
+        "13" => Some("FILENAME-MM-DD-YYYY.EXT"),
+        "14" => Some("FILENAME_MM_DD_YYYY.EXT"),
+        "15" => Some("FILENAME-MMDDYYYY.EXT"),
+        "16" => Some("FILENAME_MMDDYYYY.EXT"),
+        "17" => Some("YYYY-MM-DD_HH-NN-SS_FILENAME.EXT"),
         _ => None,
     }
 }
@@ -128,7 +127,7 @@ mod tests {
             ("14", "report_12_02_2026.pdf"),
             ("15", "report-12022026.pdf"),
             ("16", "report_12022026.pdf"),
-            ("17", "2026-12-02_18-12-05_report.pdf"),
+            ("17", "2026-12-02_18-20-05_report.pdf"),
         ];
 
         for (code, expected) in expected_cases {
@@ -147,7 +146,7 @@ mod tests {
             ("abcYYYYdef", "report", "pdf", "abc2026def"),
             // Date + time tokens (note NN for minute)
             (
-                "FirewallLog3312_YYYY-MM-DD_HH:NN:SS.ext",
+                "FirewallLog3312_YYYY-MM-DD_HH:NN:SS.EXT",
                 "fw",
                 "log",
                 "FirewallLog3312_2026-12-02_18:20:05.log",
@@ -155,7 +154,7 @@ mod tests {
             // No filename or extension tokens in custom pattern
             ("backup_YYYYMMDD", "ignored", "zip", "backup_20261202"),
             // Missing extension strips ".ext" cleanly
-            ("YYYY-MM-DD_filename.ext", "README", "", "2026-12-02_README"),
+            ("YYYY-MM-DD_FILENAME.EXT", "README", "", "2026-12-02_README"),
             // Case sensitivity: lowercase yyyy/mm/dd stay untouched
             (
                 "yyyy-mm-dd_YYYY-MM-DD",

@@ -9,6 +9,7 @@ mod template;
 // Imports
 use chrono::{Datelike, Local};
 use clap::{ArgAction, Parser};
+use clap::builder::styling::{AnsiColor, Effects, Styles};
 use colored::Colorize;
 use std::path::PathBuf;
 use template::Template;
@@ -16,12 +17,33 @@ use template::Template;
 // Constants
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
+
+// -------------------------------------------------------------------------------
+// Define the style of the help display
+//   Header: Section titles like Arguments: and Options:.
+//   Usage: The Usage: ... line showing how to call the command
+//   Literal: Exact keywords or flags you type as-is, such as -p, --preset, -c, or --custom
+// -------------------------------------------------------------------------------
+fn help_styles() -> Styles {
+    Styles::styled()
+        .header(AnsiColor::White.on_default() | Effects::BOLD)
+        .usage(AnsiColor::White.on_default() | Effects::BOLD)
+        .literal(AnsiColor::Cyan.on_default() | Effects::BOLD)
+        // `clap` uses `context` for description / context text in help output
+        .context(AnsiColor::White.on_default())
+}
+
 // -------------------------------------------------------------------------------
 // Define command line argument parser
 // -------------------------------------------------------------------------------
 /// Ren2Date will rename one or more files to a timestap based name
 #[derive(Parser, Debug)]
-#[command(name = "ren2date", version, about, disable_help_flag = true)]
+#[command(
+    name = "ren2date",
+    version,
+    about = "Ren2Date will rename one or more files to a timestap based name",
+    styles = help_styles(),
+    disable_help_flag = true)]
 struct Cli {
     /// Select the style from the predefined templates (00-17)
     #[arg(
@@ -56,8 +78,7 @@ struct Cli {
             "  YYYY - Current Year            MM - Current Month Number\n",
             "  DD   - Current Day Number      HH - Current Hour\n",
             "  NN   - Current Minute          SS - Current Seconds\n",
-            "\n",
-            "Example:  ren2date -c FirewallLog3312_YYYY-MM-DD_HH:NN:SS"
+            "  FILENAME - name of the file    EXT- Filename's extension",
         )
     )]
     customStyle: Option<String>,
@@ -70,15 +91,6 @@ struct Cli {
         action = ArgAction::SetTrue
     )]
     debug: bool,
-
-    /// Display the program version and latest GitHub release
-    #[arg(
-        short = 'v',
-        long = "version-info",
-        long_help = "Display the program version and latest GitHub release",
-        action = ArgAction::SetTrue
-    )]
-    version_info: bool,
 
     /// Quiet mode: Only errors / failures will be displayed
     #[arg(
@@ -95,6 +107,15 @@ struct Cli {
 	action = ArgAction::HelpLong
 	)]
     help: Option<bool>,
+
+    /// Display the program version and latest GitHub release
+    #[arg(
+        short = 'v',
+        long = "version-info",
+        long_help = "Display the program version and latest GitHub release",
+        action = ArgAction::SetTrue
+    )]
+    version_info: bool,
 
     /// Files to rename with the timestamp
     #[arg(value_name = "FILENAME", required_unless_present = "version_info")]
