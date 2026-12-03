@@ -72,7 +72,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item "target\${{ matrix.target }}\release\${{ matrix.bin_name }}" -Destination "dist\"
-          $zipName = "ren2date-${{ env.GITHUB_REF_NAME }}-${{ matrix.target }}.zip"
+          $zipName = "ren2date-${{ github.ref_name }}-${{ matrix.target }}.zip"
           $hashName = "$zipName.sha256"
           Compress-Archive -Path "dist\${{ matrix.bin_name }}" -DestinationPath $zipName
           $hash = (Get-FileHash $zipName -Algorithm SHA256).Hash.ToLower()

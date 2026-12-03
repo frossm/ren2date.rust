@@ -105,7 +105,7 @@ struct Cli {
 /// DisplayVersion(): Display the program version and latest GitHub release
 // -------------------------------------------------------------------------------
 fn DisplayVersion(debug: bool) {
-    let latest = github::updateCheck("ren2date", debug);
+    let latest = github::updateCheck("ren2date.rust", debug);
 
     println!(
         "{}\t{}",
