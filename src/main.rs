@@ -1,0 +1,192 @@
+// Manage warnings and lints
+#![allow(non_snake_case)] // Do not show warnings for non-snake case names
+
+// Modules
+mod github;
+mod rename;
+mod template;
+
+// Imports
+use chrono::{Datelike, Local};
+use clap::{ArgAction, Parser};
+use colored::Colorize;
+use std::path::PathBuf;
+use template::Template;
+
+// Constants
+const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+// -------------------------------------------------------------------------------
+// Define command line argument parser
+// -------------------------------------------------------------------------------
+/// Ren2Date will rename one or more files to a timestap based name
+#[derive(Parser, Debug)]
+#[command(name = "ren2date", version, about, disable_help_flag = true)]
+struct Cli {
+    /// Select the style from the predefined templates (00-17)
+    #[arg(
+        short = 'p',
+        long = "preset",
+        value_parser = clap::value_parser!(u8).range(0..=17),
+        long_help = concat!(
+            "Select the style from predefined templates (00-17)\n",
+            "\n",
+            "Predefined Styles:\n",
+            "  00 - YYYY-MM-DD_filename.ext     01 - YYYY-MM-DD-filename.ext\n",
+            "  02 - YYYY_MM_DD_filename.ext     03 - YYYYMMDD-filename.ext\n",
+            "  04 - YYYYMMDD_filename.ext       05 - MM-DD-YYYY-filename.ext\n",
+            "  06 - MM_DD_YYYY_filename.ext     07 - MMDDYYYY-filename.ext\n",
+            "  08 - MMDDYYYY-filename.ext       09 - filename-YYYY-MM-DD.ext\n",
+            "  10 - filename_YYYY_MM_DD.ext     11 - filenameYYYYMMDD.ext\n",
+            "  12 - filenameYYYYMMDD.ext        13 - filename-MM-DD-YYYY.ext\n",
+            "  14 - filename_MM_DD_YYYY.ext     15 - filename-MMDDYYYY.ext\n",
+            "  16 - filename_MMDDYYYY.ext       17 - YYYY-MM-DD_HH-MM-SS_filename.ext\n",
+        )
+    )]
+    preset: Option<u8>,
+
+    /// Custom style with case-sensitive placeholders (YYYY, MM, DD, HH, NN, SS)
+    #[arg(
+        short = 'c',
+        long = "custom",
+        long_help = concat!(
+            "You may include a string with placeholders.  These will be replaced when renaming\n",
+            "Please note that the placeholders are case sensitive\n",
+            "\n",
+            "  YYYY - Current Year            MM - Current Month Number\n",
+            "  DD   - Current Day Number      HH - Current Hour\n",
+            "  NN   - Current Minute          SS - Current Seconds\n",
+            "\n",
+            "Example:  ren2date -c FirewallLog3312_YYYY-MM-DD_HH:NN:SS"
+        )
+    )]
+    customStyle: Option<String>,
+
+    /// Start in debug mode
+    #[arg(
+        short = 'D',
+        long = "debug",
+        long_help = "Start in debug mode",
+        action = ArgAction::SetTrue
+    )]
+    debug: bool,
+
+    /// Display the program version and latest GitHub release
+    #[arg(
+        short = 'v',
+        long = "version-info",
+        long_help = "Display the program version and latest GitHub release",
+        action = ArgAction::SetTrue
+    )]
+    version_info: bool,
+
+    /// Quiet mode: Only errors / failures will be displayed
+    #[arg(
+        short = 'q',
+        long = "quiet",
+        long_help = "Quiet mode: Only errors / failures will be displayed",
+        action = ArgAction::SetTrue
+    )]
+    quiet: bool,
+
+   /// Print full help information
+   #[arg(short = 'h', 
+	long = "help", 
+	action = ArgAction::HelpLong
+	)]
+    help: Option<bool>,
+
+    /// Files to rename with the timestamp
+    #[arg(value_name = "FILENAME", required_unless_present = "version_info")]
+    files: Vec<PathBuf>,
+}
+
+// -------------------------------------------------------------------------------
+/// DisplayVersion(): Display the program version and latest GitHub release
+// -------------------------------------------------------------------------------
+fn DisplayVersion(debug: bool) {
+    let latest = github::updateCheck("ren2date", debug);
+
+    println!(
+        "{}\t{}",
+        "Ren2Date version:".bright_white(),
+        APP_VERSION.bright_yellow()
+    );
+
+    println!(
+        "{}\t{}",
+        "Latest GitHub release:".bright_white(),
+        latest.bright_white()
+    );
+
+    println!(
+        "{}\t\t{}",
+        "HomePage:".bright_white(),
+        env!("CARGO_PKG_REPOSITORY").bright_white()
+    );
+
+    println!("{}", CopyrightNotice().bright_cyan());
+}
+
+// -------------------------------------------------------------------------------
+/// CopyrightNotice(): Generate the copyright notice
+// -------------------------------------------------------------------------------
+fn CopyrightNotice() -> String {
+    format!(
+        "Copyright 2004-{} by {}. All rights reserved.",
+        Local::now().year(),
+        env!("CARGO_PKG_AUTHORS")
+    )
+}
+
+// -------------------------------------------------------------------------------
+/// Main(): Program entry point
+// -------------------------------------------------------------------------------
+fn main() {
+    let args = Cli::parse();
+
+    // Display current version & latest GitHub release - then exit
+    if args.version_info {
+        DisplayVersion(args.debug);
+        return;
+    }
+
+    // If we're in debug mode, display the parsed arguments
+    if args.debug {
+        println!("DEBUG parsed args: {args:#?}");
+    }
+
+    // Resolve preset or custom template once before processing files
+    let preset_code = args.preset.map(|p| format!("{p:02}"));
+    let tmpl = Template::resolve(
+        preset_code.as_deref(),
+        args.customStyle.as_deref(),
+        args.debug,
+    );
+
+    if args.debug {
+        println!("DEBUG resolved pattern: {}", tmpl.pattern());
+        println!("Preset: {:?}", args.preset);
+        println!("Custom: {:?}", args.customStyle);
+        println!("Quiet: {}", args.quiet);
+        println!("Files: {} item(s)", args.files.len());
+    }
+
+    // Loop through the files provided on the command line and rename them
+    for file in args.files {
+        let stem = match file.file_stem().and_then(|s| s.to_str()) {
+            Some(s) if !s.is_empty() => s,
+            _ => {
+                eprintln!("Invalid file name for {:?}", file);
+                continue;
+            }
+        };
+
+        let extension = file.extension().and_then(|e| e.to_str()).unwrap_or("");
+        let target_name = tmpl.apply_tokens(stem, extension);
+
+        if let Err(err) = rename::rename_file(&file, &target_name, args.debug, args.quiet) {
+            eprintln!("Failed to rename {:?}: {err}", file);
+        }
+    }
+}
