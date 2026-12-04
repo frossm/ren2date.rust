@@ -1,13 +1,13 @@
 use regex::RegexBuilder;
 
-pub fn updateCheck(app: &str, debug: bool) -> String {
+pub fn update_check(app: &str, debug: bool) -> String {
     let url = format!("https://api.github.com/repos/frossm/{app}/tags");
 
     if debug {
         eprintln!("DEBUG URL for UpdateCheck: {url}");
     }
 
-    match fetchLatestTag(&url, debug) {
+    match fetch_latest_tag(&url, debug) {
         Ok(tag) => tag,
         Err(err) => {
             if debug {
@@ -21,7 +21,7 @@ pub fn updateCheck(app: &str, debug: bool) -> String {
 // -------------------------------------------------------------------------------
 /// Extract latest GitHub version for the Application
 // -------------------------------------------------------------------------------
-fn fetchLatestTag(url: &str, debug: bool) -> Result<String, Box<dyn std::error::Error>> {
+fn fetch_latest_tag(url: &str, debug: bool) -> Result<String, Box<dyn std::error::Error>> {
     let config = ureq::Agent::config_builder()
         .http_status_as_error(false)
         .build();
@@ -43,7 +43,10 @@ fn fetchLatestTag(url: &str, debug: bool) -> Result<String, Box<dyn std::error::
             "retry-after",
         ] {
             if let Some(val) = resp.headers().get(name) {
-                eprintln!("DEBUG header {name}: {}", val.to_str().unwrap_or("<non-utf8>"));
+                eprintln!(
+                    "DEBUG header {name}: {}",
+                    val.to_str().unwrap_or("<non-utf8>")
+                );
             }
         }
     }

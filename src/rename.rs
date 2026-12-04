@@ -1,14 +1,9 @@
+use colored::Colorize;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use colored::Colorize;
 
-pub fn rename_file(
-    source: &Path,
-    new_name: &str,
-    debug: bool,
-    quiet: bool,
-) -> io::Result<PathBuf> {
+pub fn rename_file(source: &Path, new_name: &str, debug: bool, quiet: bool) -> io::Result<PathBuf> {
     if !source.exists() {
         return Err(io::Error::new(
             io::ErrorKind::NotFound,
@@ -32,9 +27,10 @@ pub fn rename_file(
     fs::rename(source, &destination)?;
 
     if !quiet {
-        println!("{}: '{}' -> '{}'",
+        println!(
+            "{}: '{}' -> '{}'",
             "Renamed".bright_yellow(),
-            source.display().to_string().bright_white(), 
+            source.display().to_string().bright_white(),
             destination.display().to_string().bright_white()
         );
     }

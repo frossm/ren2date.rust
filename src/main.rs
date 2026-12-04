@@ -1,5 +1,10 @@
-// Manage warnings and lints
-#![allow(non_snake_case)] // Do not show warnings for non-snake case names
+/*
+ ******************************************************************************************
+ * Ren2date
+ * 
+ * Ren2Date will rename one or more files to a timestap based name
+ ******************************************************************************************
+ */
 
 // Modules
 mod github;
@@ -81,7 +86,7 @@ struct Cli {
             "  FILENAME - name of the file    EXT- Filename's extension",
         )
     )]
-    customStyle: Option<String>,
+    custom_style: Option<String>,
 
     /// Start in debug mode
     #[arg(
@@ -125,8 +130,8 @@ struct Cli {
 // -------------------------------------------------------------------------------
 /// DisplayVersion(): Display the program version and latest GitHub release
 // -------------------------------------------------------------------------------
-fn DisplayVersion(debug: bool) {
-    let latest = github::updateCheck("ren2date.rust", debug);
+fn display_version(debug: bool) {
+    let latest = github::update_check("ren2date.rust", debug);
 
     println!(
         "{}\t{}",
@@ -146,13 +151,13 @@ fn DisplayVersion(debug: bool) {
         env!("CARGO_PKG_REPOSITORY").bright_white()
     );
 
-    println!("{}", CopyrightNotice().bright_cyan());
+    println!("{}", copyright_notice().bright_cyan());
 }
 
 // -------------------------------------------------------------------------------
 /// CopyrightNotice(): Generate the copyright notice
 // -------------------------------------------------------------------------------
-fn CopyrightNotice() -> String {
+fn copyright_notice() -> String {
     format!(
         "Copyright 2004-{} by {}. All rights reserved.",
         Local::now().year(),
@@ -168,7 +173,7 @@ fn main() {
 
     // Display current version & latest GitHub release - then exit
     if args.version_info {
-        DisplayVersion(args.debug);
+        display_version(args.debug);
         return;
     }
 
@@ -181,14 +186,14 @@ fn main() {
     let preset_code = args.preset.map(|p| format!("{p:02}"));
     let tmpl = Template::resolve(
         preset_code.as_deref(),
-        args.customStyle.as_deref(),
+        args.custom_style.as_deref(),
         args.debug,
     );
 
     if args.debug {
         println!("DEBUG resolved pattern: {}", tmpl.pattern());
         println!("Preset: {:?}", args.preset);
-        println!("Custom: {:?}", args.customStyle);
+        println!("Custom: {:?}", args.custom_style);
         println!("Quiet: {}", args.quiet);
         println!("Files: {} item(s)", args.files.len());
     }
