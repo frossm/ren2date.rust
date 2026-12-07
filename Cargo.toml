@@ -1,22 +1,18 @@
 [package]
 name = "ren2date"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 authors = ["Michael Fross <michael@fross.org>"]
 description = "Ren2Date will rename one or more files with a current timestamp using a custom or predefined style"
 license = "MIT"
 repository = "https://github.com/frossm/ren2date.rust"
-#homepage = "https://example.com"
+homepage = "https://github.com/frossm/ren2date.rust"
 readme = "README.md"
 
 [dependencies]
 # Command line argument parser
 clap = { version = "4", features = ["derive"] }
-
-# Github calls
 ureq = "3"
 regex = "1"
-
-# Misc
 chrono = { version = "0.4" }
 colored = "3"

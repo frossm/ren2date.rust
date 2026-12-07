@@ -3,8 +3,7 @@
  * Ren2date
  * 
  * Ren2Date will rename one or more files to a timestap based name
- ******************************************************************************************
- */
+ ******************************************************************************************/
 
 // Modules
 mod github;
@@ -22,9 +21,8 @@ use template::Template;
 // Constants
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-
 // -------------------------------------------------------------------------------
-// Define the style of the help display
+// help_styles(): Define the style of the help display
 //   Header: Section titles like Arguments: and Options:.
 //   Usage: The Usage: ... line showing how to call the command
 //   Literal: Exact keywords or flags you type as-is, such as -p, --preset, -c, or --custom
@@ -83,7 +81,7 @@ struct Cli {
             "  YYYY - Current Year            MM - Current Month Number\n",
             "  DD   - Current Day Number      HH - Current Hour\n",
             "  NN   - Current Minute          SS - Current Seconds\n",
-            "  FILENAME - name of the file    EXT- Filename's extension",
+            "  FILENAME - Name of the File    EXT- Filename's Extension",
         )
     )]
     custom_style: Option<String>,
@@ -128,7 +126,7 @@ struct Cli {
 }
 
 // -------------------------------------------------------------------------------
-/// DisplayVersion(): Display the program version and latest GitHub release
+/// display_version(): Display the program version and latest GitHub release
 // -------------------------------------------------------------------------------
 fn display_version(debug: bool) {
     let latest = github::update_check("ren2date.rust", debug);
@@ -155,7 +153,7 @@ fn display_version(debug: bool) {
 }
 
 // -------------------------------------------------------------------------------
-/// CopyrightNotice(): Generate the copyright notice
+/// copyright_notice(): Generate the copyright notice
 // -------------------------------------------------------------------------------
 fn copyright_notice() -> String {
     format!(
@@ -190,6 +188,7 @@ fn main() {
         args.debug,
     );
 
+    // Display CLI values and other debug information
     if args.debug {
         println!("DEBUG resolved pattern: {}", tmpl.pattern());
         println!("Preset: {:?}", args.preset);
