@@ -18,7 +18,8 @@ pub fn rename_file(source: &Path, new_name: &str, debug: bool, quiet: bool) -> i
 
     if debug {
         println!(
-            "DEBUG rename: '{}' -> '{}'",
+            "{} '{}' -> '{}'",
+            "DEBUG Rename:".bright_red(),
             source.display().to_string().bright_red(),
             destination.display().to_string().bright_red()
         );

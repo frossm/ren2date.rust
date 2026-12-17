@@ -105,9 +105,10 @@ struct Cli {
     quiet: bool,
 
    /// Print full help information
-   #[arg(short = 'h', 
-	long = "help", 
-	action = ArgAction::HelpLong
+   #[arg(
+        short = 'h', 
+	    long = "help", 
+	    action = ArgAction::HelpLong
 	)]
     help: Option<bool>,
 
@@ -132,24 +133,25 @@ fn display_version(debug: bool) {
     let latest = github::update_check("ren2date.rust", debug);
 
     println!(
-        "{}\t{}",
+        "{}       {}{}",
         "Ren2Date version:".bright_white(),
+        "v".bright_yellow(),
         APP_VERSION.bright_yellow()
     );
 
     println!(
-        "{}\t{}",
+        "{}  {}",
         "Latest GitHub release:".bright_white(),
-        latest.bright_white()
+        latest.bright_yellow()
     );
 
     println!(
-        "{}\t\t{}",
-        "HomePage:".bright_white(),
-        env!("CARGO_PKG_REPOSITORY").bright_white()
+        "{}      {}",
+        "Ren2Date HomePage:".bright_white(),
+        env!("CARGO_PKG_REPOSITORY").bright_yellow()
     );
 
-    println!("{}", copyright_notice().bright_cyan());
+    println!("\n{}", copyright_notice().bright_cyan());
 }
 
 // -------------------------------------------------------------------------------
@@ -176,7 +178,7 @@ fn main() {
     }
 
     // If we're in debug mode, display the parsed arguments
-    if args.debug {
+	if args.debug {
         println!("DEBUG parsed args: {args:#?}");
     }
 
